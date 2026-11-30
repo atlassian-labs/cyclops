@@ -55,6 +55,9 @@ const (
 	// CycleNodeStatusDrainingPods is for cycleNodeStatuses that are draining pods from the node
 	CycleNodeStatusDrainingPods CycleNodeStatusPhase = "DrainingPods"
 
+	// CycleNodeStatusWaitingForVolumeRelease keeps the drained source node alive during CSI teardown.
+	CycleNodeStatusWaitingForVolumeRelease CycleNodeStatusPhase = "WaitingForVolumeRelease"
+
 	// CycleNodeStatusDeletingNode is for cycleNodeStatuses that are deleting the node out of the Kubernetes API
 	CycleNodeStatusDeletingNode CycleNodeStatusPhase = "DeletingNode"
 
