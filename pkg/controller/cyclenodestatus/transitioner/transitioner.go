@@ -62,6 +62,9 @@ type Options struct {
 	// DrainingPodsRequeue is the RequeueAfter used while waiting for the
 	// in-flight drain to finish.
 	DrainingPodsRequeue time.Duration
+
+	// WaitForEBSVolumeRelease enables the post-drain EBS CSI volume check.
+	WaitForEBSVolumeRelease bool
 }
 
 // Run runs the CycleNodeStatusTransitioner and returns a reconcile result and an error
@@ -90,14 +93,15 @@ func (t *CycleNodeStatusTransitioner) Run() (reconcile.Result, error) {
 
 func (t *CycleNodeStatusTransitioner) transitionFuncs() map[v1.CycleNodeStatusPhase]transitionFunc {
 	return map[v1.CycleNodeStatusPhase]transitionFunc{
-		v1.CycleNodeStatusUndefined:              t.transitionUndefined,
-		v1.CycleNodeStatusPending:                t.transitionPending,
-		v1.CycleNodeStatusWaitingPods:            t.transitionWaitingPods,
-		v1.CycleNodeStatusRemovingLabelsFromPods: t.transitionRemovingLabelsFromPods,
-		v1.CycleNodeStatusDrainingPods:           t.transitionDraining,
-		v1.CycleNodeStatusDeletingNode:           t.transitionDeleting,
-		v1.CycleNodeStatusTerminatingNode:        t.transitionTerminating,
-		v1.CycleNodeStatusFailed:                 t.transitionFailed,
-		v1.CycleNodeStatusSuccessful:             t.transitionSuccessful,
+		v1.CycleNodeStatusUndefined:               t.transitionUndefined,
+		v1.CycleNodeStatusPending:                 t.transitionPending,
+		v1.CycleNodeStatusWaitingPods:             t.transitionWaitingPods,
+		v1.CycleNodeStatusRemovingLabelsFromPods:  t.transitionRemovingLabelsFromPods,
+		v1.CycleNodeStatusDrainingPods:            t.transitionDraining,
+		v1.CycleNodeStatusWaitingForVolumeRelease: t.transitionWaitingForVolumeRelease,
+		v1.CycleNodeStatusDeletingNode:            t.transitionDeleting,
+		v1.CycleNodeStatusTerminatingNode:         t.transitionTerminating,
+		v1.CycleNodeStatusFailed:                  t.transitionFailed,
+		v1.CycleNodeStatusSuccessful:              t.transitionSuccessful,
 	}
 }

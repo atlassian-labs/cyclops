@@ -34,6 +34,13 @@ Cyclops provides integration for the following messaging providers:
 
 Cyclops runs as an operator inside the cluster, which watches Custom Resource Definitions. It needs the following resources to be applied in the cluster.
 
+On AWS, set `--cns-wait-for-ebs-volume-release` on the manager to wait for
+EBS CSI mounts and VolumeAttachments to clear after a drain and before Cyclops
+deletes the source Node. The manager's service account needs cluster-wide
+`list` access to `volumeattachments` in the `storage.k8s.io` API group.
+If the cycle deadline expires while waiting, Cyclops records a
+`VolumeReleaseBlocked` warning and leaves the source Node cordoned for investigation.
+
 ### Kubernetes API Config
 
 When running inside the cluster, Cyclops will use the following for accessing the Kubernetes API:
